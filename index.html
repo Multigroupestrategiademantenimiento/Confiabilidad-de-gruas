@@ -5034,6 +5034,7 @@ async function iniciarDashboard(){
 
   const r = await loadState();
   if(r.ok){ renderFilterOptions(); render(); }
+  if(destinoGrua) abrirDestino();
 
   if(r.ok && r.origen === 'nube'){
     st.textContent = '✓ Sincronizado con la hoja'; st.style.color = 'var(--st-ok)';
@@ -5400,6 +5401,15 @@ const PAISES = {
   costarica: { nombre:'Costa Rica', corto:'CR', llave:'gruas-confiabilidad-cr-state-v1', base:()=>DEFAULT_CR }
 };
 let PAIS = null;
+/* enlace directo desde el dashboard general: #guatemala/CODIGO abre el detalle de esa grúa */
+let destinoGrua = '';
+try{ destinoGrua = decodeURIComponent((location.hash || '').split('/').slice(1).join('/')).trim().toLowerCase(); }catch(e){}
+function abrirDestino(){
+  const d = destinoGrua; destinoGrua = '';
+  if(!d || !S) return;
+  const g = S.gruas.find(x => String(x.id || '').toLowerCase() === d) || S.gruas.find(x => String(x.n || '').toLowerCase() === d);
+  if(g) openDetail(g.gid);
+}
 
 function entrarPais(clave){
   const p = PAISES[clave];
@@ -5469,7 +5479,7 @@ function banderaGrande(clave, nombre){
   document.getElementById('btnCambiarPais').addEventListener('click', volverAlMenu);
 
   // Si la dirección ya trae el país (#guatemala / #costarica) se entra directo
-  const h = (location.hash || '').replace('#','').toLowerCase();
+  const h = (location.hash || '').replace('#','').split('/')[0].toLowerCase();
   if(PAISES[h]) entrarPais(h);
 })();
 
